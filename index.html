@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TO-DO — список задач с фильтрами и сохранением">
+  <title>TO-DO — список задач</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="app__head">
+      <h1 class="app__title">Список задач</h1>
+      <p class="app__lead">Добавляйте задачи, отмечайте сделанные и фильтруйте список. Данные хранятся в браузере.</p>
+    </header>
+
+    <form class="form" id="task-form" novalidate>
+      <label class="form__label" for="task-input">Новая задача</label>
+      <div class="form__row">
+        <input
+          class="form__input"
+          id="task-input"
+          name="task"
+          type="text"
+          maxlength="120"
+          placeholder="Например: собрать макет главной"
+          autocomplete="off"
+          required
+          aria-describedby="form-hint"
+        >
+        <button class="form__submit" type="submit">Добавить</button>
+      </div>
+      <p class="form__hint" id="form-hint">До 120 символов. Пустую задачу не добавить.</p>
+      <p class="form__error" id="form-error" role="alert" hidden></p>
+    </form>
+
+    <section class="board" aria-labelledby="board-title">
+      <h2 class="visually-hidden" id="board-title">Задачи</h2>
+
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="Фильтр задач">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">Все</button>
+          <button class="filter" type="button" data-filter="active" aria-pressed="false">Активные</button>
+          <button class="filter" type="button" data-filter="done" aria-pressed="false">Сделанные</button>
+        </div>
+        <p class="counter" id="counter" aria-live="polite">Задач нет</p>
+      </div>
+
+      <ul class="tasks" id="tasks"></ul>
+
+      <p class="empty" id="empty" hidden>Пока пусто. Добавьте первую задачу.</p>
+
+      <div class="board__footer">
+        <button class="clear" type="button" id="clear-done">Удалить сделанные</button>
+      </div>
+    </section>
+  </main>
+
+  <template id="task-template">
+    <li class="task">
+      <label class="task__label">
+        <input class="task__checkbox" type="checkbox">
+        <span class="task__text"></span>
+      </label>
+      <button class="task__delete" type="button" aria-label="Удалить задачу">×</button>
+    </li>
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>
