@@ -1,4 +1,4 @@
-let items = [
+const items = [
   "Сделать проектную работу",
   "Полить цветы",
   "Пройти туториал по Реакту",
@@ -14,12 +14,12 @@ const inputElement = document.querySelector(".to-do__input");
 const tasksStorageKey = "tasks";
 
 function loadTasks() {
-  const savedTasks = localStorage.getItem(tasksStorageKey);
-
-  if (savedTasks) {
-    return JSON.parse(savedTasks);
+  try {
+    const saved = JSON.parse(localStorage.getItem(tasksStorageKey));
+    if (Array.isArray(saved) && saved.every(item => typeof item === "string")) return saved;
+  } catch {
+    // Если браузер запретил хранилище, список работает до перезагрузки.
   }
-
   return items;
 }
 
@@ -48,11 +48,20 @@ function createItem(item) {
   });
 
   editButton.addEventListener("click", () => {
-    textElement.setAttribute("contenteditable", "true");
+    textElement.setAttribute("contenteditable", "plaintext-only");
     textElement.focus();
   });
 
+  textElement.addEventListener("keydown", (event) => {
+    if (event.isComposing || !["Enter", "Escape"].includes(event.key)) return;
+    event.preventDefault();
+    if (event.key === "Escape") textElement.textContent = item;
+    textElement.blur();
+  });
+
   textElement.addEventListener("blur", () => {
+    item = textElement.textContent.trim() || item;
+    textElement.textContent = item;
     textElement.setAttribute("contenteditable", "false");
     const tasks = getTasksFromDOM();
     saveTasks(tasks);
@@ -73,19 +82,22 @@ function getTasksFromDOM() {
 }
 
 function saveTasks(tasks) {
-  localStorage.setItem(tasksStorageKey, JSON.stringify(tasks));
+  try {
+    localStorage.setItem(tasksStorageKey, JSON.stringify(tasks));
+  } catch {
+    console.warn("Список доступен только на этой странице");
+  }
 }
 
-items = loadTasks();
-
-items.forEach((item) => {
+loadTasks().forEach((item) => {
   listElement.append(createItem(item));
 });
 
 formElement.addEventListener("submit", (event) => {
   event.preventDefault();
 
-  const taskText = inputElement.value;
+  const taskText = inputElement.value.trim();
+  if (!taskText) return;
   const newItem = createItem(taskText);
 
   listElement.prepend(newItem);
